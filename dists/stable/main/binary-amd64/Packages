@@ -1,0 +1,15 @@
+Package: touchpad-gesture-macros-daemon
+Version: 1.0.0
+Architecture: amd64
+Maintainer: gnpaone
+Installed-Size: 691
+Depends: libglib2.0-0t64 | libglib2.0-0
+Filename: pool/main/touchpad-gesture-macros-daemon/touchpad-gesture-macros-daemon_1.0.0_amd64.deb
+Size: 344962
+MD5sum: e19d6f7fdb6c6dea62053ab4f51e0d20
+SHA1: 88052857a97d4155a0b41084da2d577d1b4dbef1
+SHA256: 7eed73c3286744466f53909d647772d137efff85c79b03c5fa78c6c207353a77
+Priority: optional
+Homepage: https://github.com/gnpaone/touchpad-gesture-macros
+Description: Linux evdev/uinput Session D-Bus daemon for the Touchpad Gesture Macros GNOME Shell extension
+

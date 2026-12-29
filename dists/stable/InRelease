@@ -1,0 +1,51 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Architectures: amd64 arm64
+Codename: stable
+Components: main
+Date: Tue, 29 Dec 2026 12:02:13 +0000
+Description: APT repository for gnpaone packages (Debian and Ubuntu)
+Label: gnpaone APT
+Origin: gnpaone
+Suite: stable
+MD5Sum:
+ da8e2d49b78c9076ade92134dee04818              217 Release
+ 19c001479bae09f25030264f588bc8c9              615 main/binary-amd64/Packages
+ 9a9e3f10d9c7155f750e24603dfd45e1              418 main/binary-amd64/Packages.gz
+ cd90a178082a3faf66fdc52e34c4e744              615 main/binary-arm64/Packages
+ 7d2cdff5e610c3e5369edb29ef0c6257              417 main/binary-arm64/Packages.gz
+SHA1:
+ ec6fc4325196f5d62768effe95bc06614fb22ea4              217 Release
+ 2dcb1f6a591b16152dc44e315f37d564df98949a              615 main/binary-amd64/Packages
+ c95eafe0c8d273d5249a356c5f4070953856a7fe              418 main/binary-amd64/Packages.gz
+ 08050c5793d451f94c266c0c4fbf74c1b3a61776              615 main/binary-arm64/Packages
+ 5245a2896bf89cfdad54cd1173fa8f919e683710              417 main/binary-arm64/Packages.gz
+SHA256:
+ 15bc606c1463e5668f9754225524295959b81810f4c3bf46d145ca610cd27681              217 Release
+ 38b378755de536d8a9adb83cf0314e10c0a6e772a2e417ab802da4f11c9c4eb4              615 main/binary-amd64/Packages
+ 71185f580ca8fb00ad54c6ee0c4a32c8ef240c91a5d23999611194dd2413d9ce              418 main/binary-amd64/Packages.gz
+ 46c0526ef99471ce99097afdcc11d75c30b1bda0d3fd8aa3e8b5116068b0ecd2              615 main/binary-arm64/Packages
+ 4f9d4e04c5d850bf9cf4c2ed6f9fe3d89adfa3baa2a3b55442c10ef1912b7c4c              417 main/binary-arm64/Packages.gz
+SHA512:
+ abfeec9dfef0491c66426a1f03f88e392abfbb49b8670d2f8f337e3fe5b02eff142d77c48d4e702a31bc51eec34fb31a9c0e431f19db3a29b6467fb5fd82d936              217 Release
+ a9e09f1ef5b2ac39ea0338670b485ea2a5cc647d7c53f72a4d42aa289708208d5bcc14c18f352c97aed35c28c84b9b4334b3e979c6cfb61b379f701e793f092e              615 main/binary-amd64/Packages
+ d052c963aaaa1b781cfd95f3e230ea2ef1527f30aa934d145f176c1e45e93ae68c56a0ce408903c15cce84fbb54f415c85d35489da7d068d4aa09a101787803a              418 main/binary-amd64/Packages.gz
+ 786c4ec23263b60ff105de7d03abb1dd6e13f5829161c91860ff115dd5ac74e71b5d424be64ebd53c065064cf3970cb3cb5989ea4ed5e3d9b77630af41de67dd              615 main/binary-arm64/Packages
+ de6251c77272f9aea9d2829d88406edc72091317d93da499995216de6b4ecae85ea619431f54fbaf464319494b53c2e37aec84576ccc8afeb223f550f3e37dfe              417 main/binary-arm64/Packages.gz
+-----BEGIN PGP SIGNATURE-----
+
+iQIzBAEBCgAdFiEEWVR60gUHHPoN7Fj23X8DwTw4jIMFAmszoUUACgkQ3X8DwTw4
+jINiHw//YRTy/hBUu+KqmUDj4+2/VyI+C1jX4oQUayHhgJVxE45wd1a6UEXft8yH
+Dqf6Yxe+qvySM92f8I1/3y7ZUqIVeXZTNMOMaQwa1zDwkdmmW0aMUbH4CQKEXT6d
+tUG9PnyNTRmjd/02HsIaunaETw0eOpN2a/IRtj6XYnFfV+c6eMjvFWyhdz6Att4u
+lXwz/orlRLgwb5r+YdY02ATrhwy1X8PnwEelzAvR6+kLUG5HUlNHqWcuFSOtpk8f
+Wu2exHE5FLTlC0ZWGiQF9QubMiRtxL6i0zlPrHC/fl8aLQzRgwoKk1i9bglA/AGe
+ZVAuq4Iy8h9pPJHigcb0b9O6tlqCvxULrbpU9BfqKiWiV7o4i+nxcrnwT/2lVv2J
+lJlK3FkoNOHuQKmN+arsTcw4NSs9qaGAY8fGZ6cS3EDz5ysxitkihDf/cSQiQWdp
+Gmb8e/HZW4U2XhL1O8S1X6NwMJ5sTsHBioq0T9rv8AyYj/REaUFpxChaWJ2OJAdu
+tBpva++sPK6qqpm/Nlw4dZjNMKmaLZPi/MhusYMI+/qcXmoqFb6I/mDFNVwID0HJ
+uuLNuRjX0h7RoPyN3Zc0Oma4jArsCqEZIMn+/CI9KpqpQdwgGN98uAIRllaEzwR9
+NqTXp0hgpMTfgN91ajhrMAW13834JG9/hG7n7XxnYI7gg92jpSo=
+=KKJI
+-----END PGP SIGNATURE-----
