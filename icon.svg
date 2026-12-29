@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="gnpaone APT">
+  <rect width="128" height="128" rx="28" fill="#0d1117"/>
+  <path d="M64 22 102 43v42L64 106 26 85V43z" fill="none" stroke="#58a6ff" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M26 43 64 64l38-21M64 64v42" fill="none" stroke="#58a6ff" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="94" cy="94" r="16" fill="#3fb950"/>
+  <path d="m86 94 5.5 5.5L102 88" fill="none" stroke="#0d1117" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,178 @@
+name: Publish APT Repository
+
+on:
+  repository_dispatch:
+    types: [publish-deb]
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: "Source GitHub repo."
+        required: true
+        type: string
+      tag:
+        description: "Release tag containing .deb assets."
+        required: true
+        type: string
+      package:
+        description: "Package directory name in pool/main/"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apt-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Install APT packaging tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            apt-utils \
+            dpkg-dev \
+            gnupg
+
+      - name: Resolve inputs
+        id: meta
+        run: |
+          REPO="${{ github.event.client_payload.repo || inputs.repo }}"
+          TAG="${{ github.event.client_payload.tag || inputs.tag }}"
+          PKG="${{ github.event.client_payload.package || inputs.package }}"
+          if [[ -z "$REPO" || -z "$TAG" ]]; then
+            echo "::error::Both 'repo' and 'tag' are required."
+            exit 1
+          fi
+          if [[ -z "$PKG" ]]; then
+            PKG="${REPO#*/}"
+          fi
+          echo "repo=$REPO" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "package=$PKG" >> "$GITHUB_OUTPUT"
+          echo "Publishing ${PKG} from ${REPO}@${TAG}"
+
+      - name: Download .deb assets from GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p incoming-debs
+          gh release download "${{ steps.meta.outputs.tag }}" \
+            --repo "${{ steps.meta.outputs.repo }}" \
+            --pattern '*.deb' \
+            --dir incoming-debs
+          ls -lh incoming-debs/
+
+      - name: Checkout or initialize gh-pages branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            git fetch origin gh-pages:gh-pages
+            git worktree add site gh-pages
+          else
+            git worktree add --detach site
+            (
+              cd site
+              git checkout --orphan gh-pages
+              git rm -rf . >/dev/null 2>&1 || true
+            )
+          fi
+
+      - name: Update pool with new .deb files
+        run: |
+          PKG_DIR="site/pool/main/${{ steps.meta.outputs.package }}"
+          mkdir -p "$PKG_DIR"
+          for deb in incoming-debs/*.deb; do
+            pkg_name="$(dpkg-deb -f "$deb" Package)"
+            pkg_arch="$(dpkg-deb -f "$deb" Architecture)"
+            # Remove older .deb files for the same Package + Architecture to keep the repo compact.
+            for existing in "$PKG_DIR"/*.deb; do
+              [ -e "$existing" ] || continue
+              ex_name="$(dpkg-deb -f "$existing" Package)"
+              ex_arch="$(dpkg-deb -f "$existing" Architecture)"
+              if [[ "$ex_name" == "$pkg_name" && "$ex_arch" == "$pkg_arch" ]]; then
+                rm -f "$existing"
+              fi
+            done
+            cp -f "$deb" "$PKG_DIR/"
+          done
+          ls -lh "$PKG_DIR/"
+
+      - name: Import GPG signing key
+        env:
+          APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+          APT_GPG_PASSPHRASE: ${{ secrets.APT_GPG_PASSPHRASE }}
+        run: |
+          if [[ -z "$APT_GPG_PRIVATE_KEY" ]]; then
+            echo "::error::Missing APT_GPG_PRIVATE_KEY secret in gnpaone/apt."
+            exit 1
+          fi
+          printf '%s\n' "$APT_GPG_PRIVATE_KEY" | gpg --batch --import
+          KEY_FPR="$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr:/ {print $10; exit}')"
+          if [[ -z "$KEY_FPR" ]]; then
+            echo "::error::No GPG secret key fingerprint found after import."
+            exit 1
+          fi
+          echo "KEY_FPR=$KEY_FPR" >> "$GITHUB_ENV"
+
+      - name: Generate APT metadata and sign Release
+        env:
+          APT_GPG_PASSPHRASE: ${{ secrets.APT_GPG_PASSPHRASE }}
+        run: |
+          cd site
+          for arch in amd64 arm64; do
+            mkdir -p "dists/stable/main/binary-${arch}"
+            dpkg-scanpackages --arch "$arch" --multiversion pool/main \
+              > "dists/stable/main/binary-${arch}/Packages"
+            gzip -9fk "dists/stable/main/binary-${arch}/Packages"
+          done
+
+          (
+            cd dists/stable
+            apt-ftparchive \
+              -o APT::FTPArchive::Release::Origin="gnpaone" \
+              -o APT::FTPArchive::Release::Label="gnpaone APT" \
+              -o APT::FTPArchive::Release::Suite="stable" \
+              -o APT::FTPArchive::Release::Codename="stable" \
+              -o APT::FTPArchive::Release::Architectures="amd64 arm64" \
+              -o APT::FTPArchive::Release::Components="main" \
+              -o APT::FTPArchive::Release::Description="APT repository for gnpaone packages (Debian and Ubuntu)" \
+              release . > Release
+
+            rm -f Release.gpg InRelease
+            if [[ -n "$APT_GPG_PASSPHRASE" ]]; then
+              gpg --batch --yes --pinentry-mode loopback --passphrase "$APT_GPG_PASSPHRASE" \
+                --local-user "$KEY_FPR" -abs -o Release.gpg Release
+              gpg --batch --yes --pinentry-mode loopback --passphrase "$APT_GPG_PASSPHRASE" \
+                --local-user "$KEY_FPR" --clearsign -o InRelease Release
+            else
+              gpg --batch --yes --local-user "$KEY_FPR" -abs -o Release.gpg Release
+              gpg --batch --yes --local-user "$KEY_FPR" --clearsign -o InRelease Release
+            fi
+          )
+
+          # Binary keyring format works directly with [signed-by=/etc/apt/keyrings/gnpaone.gpg].
+          gpg --batch --yes --export "$KEY_FPR" > KEY.gpg
+          cp -f ../index.html ../manifest.webmanifest ../icon.svg ../sw.js .
+          touch .nojekyll
+
+      - name: Commit and push gh-pages
+        run: |
+          cd site
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to publish."
+            exit 0
+          fi
+          git commit -m "Publish ${{ steps.meta.outputs.package }} (${{ steps.meta.outputs.tag }})"
+          git push origin gh-pages
